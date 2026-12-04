@@ -1,9 +1,17 @@
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
+# One run per pull request or branch. A newer push to a pull request cancels the
+# older run (saves Actions minutes). Pushes to main are never cancelled: they queue
+# (GitHub keeps at most one waiting run per group), so a main run that something
+# depends on is not killed half way.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
     runs-on: ubuntu-latest
